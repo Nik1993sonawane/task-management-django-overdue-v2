@@ -21,12 +21,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'local-only-change-this-django-secret-key')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'true').lower() == 'true'
+if not SECRET_KEY:
+    if os.environ.get('DJANGO_DEBUG', 'false').lower() != 'true':
+        raise RuntimeError('DJANGO_SECRET_KEY must be set in production')
+    SECRET_KEY = 'local-only-change-this-django-secret-key'
 
-ALLOWED_HOSTS = [host.strip() for host in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if host.strip()]
+DEBUG = os.environ.get('DJANGO_DEBUG', 'false').lower() == 'true'
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        'DJANGO_ALLOWED_HOSTS',
+        'localhost,127.0.0.1'
+    ).split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -73,19 +84,33 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get('TASK_DB_NAME', 'task_management'),
-        'USER': os.environ.get('TASK_DB_USER', 'root'),
-        'PASSWORD': os.environ.get('TASK_DB_PASSWORD', ''),
-        'HOST': os.environ.get('TASK_DB_HOST', '127.0.0.1'),
-        'PORT': os.environ.get('TASK_DB_PORT', '3306'),
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-        },
+
+DATABASE_URL = os.environ.get('DATABASE_URL')
+
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=True,
+        )
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('TASK_DB_NAME', 'task_management'),
+            'USER': os.environ.get('TASK_DB_USER', 'root'),
+            'PASSWORD': os.environ.get('TASK_DB_PASSWORD', ''),
+            'HOST': os.environ.get('TASK_DB_HOST', '127.0.0.1'),
+            'PORT': os.environ.get('TASK_DB_PORT', '3306'),
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+            },
+        }
+    }
 
 
 # Password validation

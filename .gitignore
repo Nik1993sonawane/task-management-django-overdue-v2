@@ -1,0 +1,30 @@
+venv/
+venv_broken/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.venv/
+staticfiles/
+*.sqlite3
+.vscode/
+.idea/
+
+# Environment secrets
+.env.*
+!.env.example
+
+# Database backups
+*.sql
+*.bak
+*.dump
+
+# Python cache and test files
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# IDE and OS files
+.DS_Store
+Thumbs.db
